@@ -4,10 +4,11 @@
 // from vendor/makefun-game.ts. Outside the grader, MAKEFUN_OUTPUT_DIR
 // stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-// The program is deterministic: it clears /output first, copies the same
-// files in the same order, and writes no timestamps or random data.
+// The program is deterministic: it clears the entries inside /output
+// first, copies the same files in the same order, and writes no
+// timestamps or random data.
 
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
@@ -16,8 +17,13 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 // Start from a clean output directory so two runs write identical bytes.
-rmSync(out, { recursive: true, force: true });
+// Only the entries inside the output directory are removed, never the
+// directory itself: in the grader /output is a mount point the program
+// cannot remove, so deleting it fails with EACCES.
 mkdirSync(out, { recursive: true });
+for (const entry of readdirSync(out)) {
+  rmSync(join(out, entry), { recursive: true, force: true });
+}
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
