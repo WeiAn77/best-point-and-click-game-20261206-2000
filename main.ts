@@ -7,7 +7,7 @@
 // The program is deterministic: it clears /output first, copies the same
 // files in the same order, and writes no timestamps or random data.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
@@ -37,7 +37,8 @@ const caps = {
 
 try {
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-  console.log('dossier.json written');
+  const dossierBytes = readFileSync(join(out, 'dossier.json')).length;
+  console.log(`dossier.json written (${dossierBytes} bytes)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(`main.ts: no dossier.json written: ${err.message}`);

@@ -89,7 +89,9 @@ export function cleanLens(state, itemId) {
     return describeResult(false, 'The lens needs a cloth.');
   }
   state.flags.lensClean = true;
-  if (itemId === 'oiledCloth') removeItem(state, 'oiledCloth');
+  // The oiled cloth stays in the inventory: it is damp, not used up, so it
+  // can still be wrung into the oil tank afterwards. Combining oil and
+  // cloth must never strand the player without a way to finish.
   say(state, 'You', 'One long wipe — the grime lifts and the lens gleams, clear as glass.');
   addJournal(state, 'Cleaned the great lens until it shone.');
   updateRepairs(state);
@@ -104,7 +106,9 @@ export function fillOil(state, itemId) {
     return describeResult(false, 'The tank needs oil.');
   }
   state.flags.oilFull = true;
-  removeItem(state, itemId);
+  // The oil can is spent; the oiled cloth is wrung out but kept, so the
+  // combine path can never strand the player.
+  if (itemId === 'oilCan') removeItem(state, itemId);
   if (itemId === 'oiledCloth') {
     say(state, 'You', 'You wring the oiled cloth over the tank until the gauge reads FULL.');
   } else {
