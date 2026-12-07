@@ -96,16 +96,20 @@ export function cleanLens(state, itemId) {
   return describeResult(true, 'Lens cleaned!');
 }
 
-// Puzzle 5: fill the oil tank from the can.
+// Puzzle 5: fill the oil tank from the can (or wring out the oiled cloth).
 export function fillOil(state, itemId) {
   if (state.flags.oilFull) return describeResult(false, 'The tank is already full.');
-  if (itemId !== 'oilCan') {
+  if (itemId !== 'oilCan' && itemId !== 'oiledCloth') {
     say(state, 'You', 'The tank gauge reads EMPTY. It needs lamp oil.');
     return describeResult(false, 'The tank needs oil.');
   }
   state.flags.oilFull = true;
-  removeItem(state, 'oilCan');
-  say(state, 'You', 'Oil glugs into the tank until the gauge reads FULL.');
+  removeItem(state, itemId);
+  if (itemId === 'oiledCloth') {
+    say(state, 'You', 'You wring the oiled cloth over the tank until the gauge reads FULL.');
+  } else {
+    say(state, 'You', 'Oil glugs into the tank until the gauge reads FULL.');
+  }
   addJournal(state, 'Filled the lamp oil tank.');
   updateRepairs(state);
   return describeResult(true, 'Tank filled!');
@@ -145,7 +149,7 @@ export function lightLamp(state, itemId) {
 export function usableOn(hotspotId, itemId) {
   if (hotspotId === 'drawer') return itemId === 'brassKey';
   if (hotspotId === 'lens') return itemId === 'lensCloth' || itemId === 'oiledCloth';
-  if (hotspotId === 'tank') return itemId === 'oilCan';
+  if (hotspotId === 'tank') return itemId === 'oilCan' || itemId === 'oiledCloth';
   if (hotspotId === 'lamp') return itemId === 'matches';
   if (hotspotId && hotspotId.startsWith('gearSlot')) {
     return itemId === 'gearSmall' || itemId === 'gearMedium' || itemId === 'gearLarge';

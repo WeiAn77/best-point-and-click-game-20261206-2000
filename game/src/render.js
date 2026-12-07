@@ -6,9 +6,9 @@ import { paintScene, hotspotsFor } from './scenes.js';
 import { drawItemIcon } from './items.js';
 import { repairsCount } from './state.js';
 
-const INVENTORY_Y = 648;
-const INVENTORY_H = 64;
-const DIALOGUE_Y = 566;
+const INVENTORY_Y = 636;
+const INVENTORY_H = 84;
+const DIALOGUE_Y = 560;
 
 export function sceneName(scene) {
   if (scene === SCENES.CLIFF) return 'Cliff Path';
@@ -69,8 +69,10 @@ export function drawTopBar(ctx, state, now) {
   ctx.fillStyle = COLORS.paper;
   ctx.font = 'bold 14px Georgia, serif';
   ctx.fillText(state.muted ? 'MUTE' : 'SOUND', 1158, 33);
+  ctx.fillStyle = '#24344a';
   roundRect(ctx, 1212, 10, 56, 36, 6);
   ctx.fill();
+  ctx.fillStyle = COLORS.paper;
   ctx.fillText('LOG', 1228, 33);
 }
 
@@ -101,21 +103,22 @@ export function drawInventory(ctx, state, now) {
   ctx.fillText('INVENTORY', 16, INVENTORY_Y + 28);
   ctx.font = '13px Georgia, serif';
   ctx.fillStyle = '#8fa8bd';
-  ctx.fillText('Click an item to select it, then click where to use it. Click two items to combine.', 16, INVENTORY_Y + 50);
+  ctx.fillText('Click an item to select it, then click where to use it.', 16, INVENTORY_Y + 50);
+  ctx.fillText('Click two items to combine them.', 16, INVENTORY_Y + 70);
   let x = 430;
   state.inventory.forEach((item) => {
     const selected = state.selectedItem === item.id;
     const pulse = selected ? 2 + Math.sin(now / 200) * 2 : 0;
     ctx.fillStyle = selected ? '#3d5a74' : '#24344a';
-    roundRect(ctx, x - 4, INVENTORY_Y + 6, 56, 52, 8);
+    roundRect(ctx, x - 4, INVENTORY_Y + 6, 56, 70, 8);
     ctx.fill();
     ctx.strokeStyle = selected ? COLORS.accent : COLORS.uiLine;
     ctx.lineWidth = selected ? 3 : 1;
     ctx.stroke();
-    drawItemIcon(ctx, item, x, INVENTORY_Y + 10, 48);
+    drawItemIcon(ctx, item, x, INVENTORY_Y + 10, 44);
     ctx.fillStyle = COLORS.paper;
     ctx.font = '11px Georgia, serif';
-    ctx.fillText(item.name, x - 4, INVENTORY_Y + 70 - 8, 56);
+    ctx.fillText(item.name, x - 4, INVENTORY_Y + 70, 56);
     x += 66;
   });
   if (state.inventory.length === 0) {

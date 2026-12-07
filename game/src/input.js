@@ -41,7 +41,7 @@ function flashResult(state, result, now) {
 
 // Inventory strip hit-test: returns the item under the point, or null.
 function itemAt(state, x, y) {
-  if (y < 654 || y > 712) return null;
+  if (y < 642 || y > 712) return null;
   let ix = 430;
   for (const item of state.inventory) {
     if (x >= ix - 4 && x <= ix + 52) return item;
@@ -228,12 +228,12 @@ export function handleClick(state, canvas, clientX, clientY, now) {
     return;
   }
   // Clicking empty inventory space deselects.
-  if (y >= 648) {
+  if (y >= 636) {
     state.selectedItem = null;
     return;
   }
   // Dialogue box: click advances a hint when idle.
-  if (y >= 566 && y < 648) return;
+  if (y >= 560 && y < 636) return;
 
   const spot = hotspotsFor(state.scene).find((s) => pointIn(s, x, y));
   if (spot) {
