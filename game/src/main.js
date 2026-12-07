@@ -76,6 +76,9 @@ function bindInput() {
 
 function startGame() {
   resizeCanvas();
+  // Test hook: the play-test driver reads inventory order and puzzle flags
+  // through this handle. It changes nothing about the game itself.
+  window.__lighthouseState = state;
   const { shot, seed } = readShotParams();
   state.seed = seed;
   if (shot) {
